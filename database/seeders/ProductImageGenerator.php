@@ -7,20 +7,20 @@ use Illuminate\Support\Facades\File;
 class ProductImageGenerator
 {
     private array $categoryColors = [
-        'Elektronik' => ['#0F172A', '#3B82F6'],
-        'Fashion Pria' => ['#3D1F1F', '#D97706'],
-        'Fashion Wanita' => ['#4A1D3D', '#EC4899'],
-        'Furniture' => ['#3E2723', '#A1887F'],
-        'Buku & Media' => ['#3D3220', '#FBBF24'],
-        'Olahraga' => ['#0D3320', '#22C55E'],
-        'Otomotif' => ['#111113', '#6B7280'],
-        'Koleksi & Hobi' => ['#2E1065', '#A855F7'],
+        'Elektronik' => ['#E0E7FF', '#3B82F6'],
+        'Fashion Pria' => ['#FEF3C7', '#D97706'],
+        'Fashion Wanita' => ['#FCE7F3', '#EC4899'],
+        'Furniture' => ['#F3E8E0', '#A1887F'],
+        'Buku & Media' => ['#FEF9C3', '#FBBF24'],
+        'Olahraga' => ['#DCFCE7', '#22C55E'],
+        'Otomotif' => ['#F1F5F9', '#6B7280'],
+        'Koleksi & Hobi' => ['#EDE9FE', '#A855F7'],
     ];
 
     private array $gradeColors = [
-        'A' => ['#065F46', '#10B981'],
-        'B' => ['#78350F', '#F59E0B'],
-        'C' => ['#7F1D1D', '#EF4444'],
+        'A' => ['#D1FAE5', '#10B981'],
+        'B' => ['#FEF3C7', '#F59E0B'],
+        'C' => ['#FEE2E2', '#EF4444'],
     ];
 
     private ?string $ttfFont = null;
@@ -138,21 +138,21 @@ class ProductImageGenerator
 
     private function drawPattern($img, int $w, int $h): void
     {
-        $white = imagecolorallocatealpha($img, 255, 255, 255, 100);
+        $dark = imagecolorallocatealpha($img, 0, 0, 0, 110);
         mt_srand(42);
 
         for ($i = 0; $i < 15; $i++) {
             $x1 = mt_rand(0, $w);
             $y1 = mt_rand(0, $h);
             $size = mt_rand(60, 300);
-            imagefilledellipse($img, $x1, $y1, $size, $size, $white);
+            imagefilledellipse($img, $x1, $y1, $size, $size, $dark);
         }
 
         for ($i = 0; $i < 8; $i++) {
             $x = mt_rand(0, $w);
             $y = mt_rand(0, $h);
             $size = mt_rand(120, 400);
-            imagearc($img, $x, $y, $size, $size, 0, 360, $white);
+            imagearc($img, $x, $y, $size, $size, 0, 360, $dark);
         }
         mt_srand();
     }
@@ -161,24 +161,24 @@ class ProductImageGenerator
     {
         $layout = $this->getAngleLayout($angle);
 
-        $white = imagecolorallocate($img, 255, 255, 255);
-        $whiteAlpha = imagecolorallocatealpha($img, 255, 255, 255, 50);
-        $lightText = imagecolorallocate($img, 248, 250, 252);
-        $mutedText = imagecolorallocatealpha($img, 255, 255, 255, 70);
+        $darkText = imagecolorallocate($img, 26, 26, 46);
+        $cardBg = imagecolorallocatealpha($img, 255, 255, 255, 40);
+        $bodyText = imagecolorallocate($img, 42, 42, 58);
+        $mutedText = imagecolorallocatealpha($img, 0, 0, 0, 90);
 
-        imagefilledrectangle($img, 30, 30, $w - 30, $h - 30, $whiteAlpha);
-        imagerectangle($img, 30, 30, $w - 30, $h - 30, imagecolorallocatealpha($img, 255, 255, 255, 80));
+        imagefilledrectangle($img, 30, 30, $w - 30, $h - 30, $cardBg);
+        imagerectangle($img, 30, 30, $w - 30, $h - 30, imagecolorallocatealpha($img, 0, 0, 0, 30));
 
-        $this->drawText($img, $layout['icon'], $w / 2, 110, 50, $white, 'center');
-        $this->drawText($img, $layout['title'], $w / 2, 175, 18, $white, 'center');
+        $this->drawText($img, $layout['icon'], $w / 2, 110, 50, $darkText, 'center');
+        $this->drawText($img, $layout['title'], $w / 2, 175, 18, $darkText, 'center');
 
         $title = $this->wrapText($product['title'], $this->hasTtf ? 38 : 28);
-        $this->drawText($img, $title, $w / 2, 230, 24, $lightText, 'center');
+        $this->drawText($img, $title, $w / 2, 230, 24, $bodyText, 'center');
 
         $this->drawText($img, strtoupper($product['brand'] ?? 'NO BRAND'), $w / 2, 340, 16, $mutedText, 'center');
 
         $price = 'Rp ' . number_format($product['price'], 0, ',', '.');
-        $this->drawText($img, $price, $w / 2, 400, 40, $white, 'center');
+        $this->drawText($img, $price, $w / 2, 400, 40, $darkText, 'center');
 
         if (!empty($product['original_price'])) {
             $original = 'Rp ' . number_format($product['original_price'], 0, ',', '.');
@@ -193,7 +193,7 @@ class ProductImageGenerator
 
         $conditionMap = ['like_new' => 'LIKE NEW', 'good' => 'GOOD', 'fair' => 'FAIR'];
         $condition = $conditionMap[$product['condition_detail']] ?? 'GOOD';
-        $this->drawText($img, $condition, $w / 2, 580, 18, $lightText, 'center');
+        $this->drawText($img, $condition, $w / 2, 580, 18, $bodyText, 'center');
         $this->drawText($img, strtoupper($category), $w / 2, 640, 14, $mutedText, 'center');
         $this->drawText($img, 'exbarang.id', $w / 2, 745, 13, $mutedText, 'center');
 
@@ -222,10 +222,9 @@ class ProductImageGenerator
 
     private function drawBadge($img, string $grade, array $gradeColors, int $cx, int $cy): void
     {
-        $bg = $this->hexToRgb($gradeColors[0]);
-        $border = $this->hexToRgb($gradeColors[1]);
-        $bgColor = imagecolorallocate($img, $bg['r'], $bg['g'], $bg['b']);
-        $borderColor = imagecolorallocate($img, $border['r'], $border['g'], $border['b']);
+        $accent = $this->hexToRgb($gradeColors[1]);
+        $bgColor = imagecolorallocate($img, $accent['r'], $accent['g'], $accent['b']);
+        $borderColor = imagecolorallocate($img, $accent['r'], $accent['g'], $accent['b']);
         $white = imagecolorallocate($img, 255, 255, 255);
 
         $badgeW = 80;
@@ -242,10 +241,10 @@ class ProductImageGenerator
 
     private function drawDetailInfo($img, array $product, int $w, int $h): void
     {
-        $overlay = imagecolorallocatealpha($img, 0, 0, 0, 30);
+        $overlay = imagecolorallocatealpha($img, 255, 255, 255, 30);
         imagefilledrectangle($img, 50, 270, $w - 50, $h - 110, $overlay);
 
-        $white = imagecolorallocate($img, 255, 255, 255);
+        $darkText = imagecolorallocate($img, 26, 26, 46);
         $lines = [
             'Lokasi: ' . ($product['location'] ?? 'Jakarta'),
             'Berat: ' . ($product['weight'] ?? '1.0') . ' kg',
@@ -254,36 +253,36 @@ class ProductImageGenerator
 
         $y = 310;
         foreach ($lines as $line) {
-            $this->drawText($img, $line, $w / 2, $y, 16, $white, 'center');
+            $this->drawText($img, $line, $w / 2, $y, 16, $darkText, 'center');
             $y += 34;
         }
 
         if (!empty($product['defects'])) {
-            $this->drawText($img, 'Catatan:', $w / 2, $y + 10, 17, $white, 'center');
+            $this->drawText($img, 'Catatan:', $w / 2, $y + 10, 17, $darkText, 'center');
             $wrapped = $this->wrapText($product['defects'], $this->hasTtf ? 32 : 24);
-            $this->drawText($img, $wrapped, $w / 2, $y + 44, 15, $white, 'center');
+            $this->drawText($img, $wrapped, $w / 2, $y + 44, 15, $darkText, 'center');
         }
     }
 
     private function drawBackInfo($img, array $product, int $w, int $h): void
     {
-        $overlay = imagecolorallocatealpha($img, 0, 0, 0, 30);
+        $overlay = imagecolorallocatealpha($img, 255, 255, 255, 30);
         imagefilledrectangle($img, 50, 270, $w - 50, $h - 110, $overlay);
 
-        $white = imagecolorallocate($img, 255, 255, 255);
+        $darkText = imagecolorallocate($img, 26, 26, 46);
         $y = 310;
 
         if (!empty($product['history'])) {
-            $this->drawText($img, 'History:', $w / 2, $y, 18, $white, 'center');
+            $this->drawText($img, 'History:', $w / 2, $y, 18, $darkText, 'center');
             $wrapped = $this->wrapText($product['history'], $this->hasTtf ? 30 : 22);
-            $this->drawText($img, $wrapped, $w / 2, $y + 42, 15, $white, 'center');
+            $this->drawText($img, $wrapped, $w / 2, $y + 42, 15, $darkText, 'center');
             $y += 120;
         }
 
         if (!empty($product['defects'])) {
-            $this->drawText($img, 'Defects:', $w / 2, $y, 18, $white, 'center');
+            $this->drawText($img, 'Defects:', $w / 2, $y, 18, $darkText, 'center');
             $wrapped = $this->wrapText($product['defects'], $this->hasTtf ? 30 : 22);
-            $this->drawText($img, $wrapped, $w / 2, $y + 42, 15, $white, 'center');
+            $this->drawText($img, $wrapped, $w / 2, $y + 42, 15, $darkText, 'center');
         }
     }
 

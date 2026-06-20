@@ -1,14 +1,24 @@
 @extends('layouts.app')
 @section('title', $product->title . ' — exbarang.id')
 @section('content')
+@php
+    $angleImages = $product->images->whereIn('angle', ['front','side','top','detail','back'])->values();
+    $has360 = $angleImages->count() >= 3;
+@endphp
 <div class="product-detail">
     <div class="container">
         <div class="product-detail-grid">
-            {{-- Gallery --}}
+            {{-- Gallery with 360 viewer --}}
             <div class="product-gallery">
                 <div class="gallery-main" id="mainImage">
                     @if($product->images->first())
                     <img src="{{ asset($product->images->first()->image_path) }}" alt="{{ $product->title }}" id="mainImageSrc">
+                    @endif
+                    @if($has360)
+                    <div class="gallery-360-overlay" id="viewer360Overlay" style="display:none;">
+                        <div class="viewer-360-icon"><i class="fas fa-sync-alt fa-spin"></i></div>
+                        <div class="viewer-360-hint">Seret untuk memutar 360°</div>
+                    </div>
                     @endif
                 </div>
                 <div class="gallery-thumbs">
@@ -18,9 +28,14 @@
                     </div>
                     @endforeach
                 </div>
-                @if($product->images->count() > 1)
+                @if($has360)
+                <div class="gallery-360-toggle">
+                    <button class="btn btn-ghost btn-sm" id="btn360" onclick="toggle360()">
+                        <i class="fas fa-sync-alt"></i> Lihat 360°
+                    </button>
+                </div>
                 <div class="gallery-360-label">
-                    <i class="fas fa-sync-alt"></i> Foto 360° — Klik thumbnail untuk melihat dari berbagai sudut
+                    <i class="fas fa-camera"></i> Foto produk dari berbagai sudut — {{ $angleImages->count() }} angle tersedia
                 </div>
                 @endif
             </div>
@@ -183,7 +198,90 @@ function changeImage(thumb, src) {
     document.getElementById('mainImageSrc').src = src;
     document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
     thumb.classList.add('active');
+    document.getElementById('viewer360Overlay').style.display = 'none';
+    is360Mode = false;
 }
+
+@if($has360)
+var angleImages = @json($angleImages->map(fn($img) => asset($img->image_path)));
+var current360Idx = 0;
+var is360Mode = false;
+var isDragging = false;
+var startX = 0;
+var lastIdx = 0;
+
+function toggle360() {
+    is360Mode = !is360Mode;
+    var overlay = document.getElementById('viewer360Overlay');
+    var mainImg = document.getElementById('mainImageSrc');
+    var btn = document.getElementById('btn360');
+
+    if (is360Mode) {
+        mainImg.src = angleImages[0];
+        current360Idx = 0;
+        overlay.style.display = 'flex';
+        btn.innerHTML = '<i class="fas fa-times"></i> Keluar 360°';
+        btn.classList.remove('btn-ghost');
+        btn.classList.add('btn-primary');
+        document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+    } else {
+        overlay.style.display = 'none';
+        btn.innerHTML = '<i class="fas fa-sync-alt"></i> Lihat 360°';
+        btn.classList.add('btn-ghost');
+        btn.classList.remove('btn-primary');
+    }
+}
+
+var mainImgEl = document.getElementById('mainImageSrc');
+var mainContainer = document.getElementById('mainImage');
+
+mainContainer.addEventListener('mousedown', function(e) {
+    if (!is360Mode) return;
+    isDragging = true;
+    startX = e.clientX;
+    lastIdx = current360Idx;
+    e.preventDefault();
+});
+
+mainContainer.addEventListener('touchstart', function(e) {
+    if (!is360Mode) return;
+    isDragging = true;
+    startX = e.touches[0].clientX;
+    lastIdx = current360Idx;
+}, { passive: true });
+
+document.addEventListener('mousemove', function(e) {
+    if (!isDragging || !is360Mode) return;
+    var dx = e.clientX - startX;
+    var stepWidth = 25;
+    var steps = Math.round(dx / stepWidth);
+    var newIdx = (lastIdx - steps + angleImages.length * 100) % angleImages.length;
+    if (newIdx !== current360Idx) {
+        current360Idx = newIdx;
+        mainImgEl.src = angleImages[current360Idx];
+    }
+});
+
+document.addEventListener('touchmove', function(e) {
+    if (!isDragging || !is360Mode) return;
+    var dx = e.touches[0].clientX - startX;
+    var stepWidth = 25;
+    var steps = Math.round(dx / stepWidth);
+    var newIdx = (lastIdx - steps + angleImages.length * 100) % angleImages.length;
+    if (newIdx !== current360Idx) {
+        current360Idx = newIdx;
+        mainImgEl.src = angleImages[current360Idx];
+    }
+}, { passive: true });
+
+document.addEventListener('mouseup', function() { isDragging = false; });
+document.addEventListener('touchend', function() { isDragging = false; });
+
+// Auto-rotate on button hold
+var autoRotateInterval = null;
+var autoBtn = document.getElementById('btn360');
+autoBtn.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+@endif
 </script>
 @endsection
 @endsection

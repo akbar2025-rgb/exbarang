@@ -14,6 +14,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\FlashSaleController;
 use App\Http\Controllers\SellerProController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 
 // Public routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -54,6 +55,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/orders/{id}/confirm', [OrderController::class, 'confirm'])->name('orders.confirm');
     Route::post('/orders/{id}/ship', [OrderController::class, 'ship'])->name('orders.ship');
 
+    // Shipping Tracking (buyer)
+    Route::get('/tracking', [ReportController::class, 'tracking'])->name('tracking.index');
+    Route::get('/tracking/{id}', [ReportController::class, 'trackingDetail'])->name('tracking.detail');
+
     // Auctions
     Route::post('/auctions/{id}/bid', [AuctionController::class, 'bid'])->name('auctions.bid');
 
@@ -67,6 +72,16 @@ Route::middleware('auth')->group(function () {
     // Chat
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::post('/chat', [ChatController::class, 'store'])->name('chat.store');
+
+    // Chat Bot
+    Route::get('/chatbot', [ChatController::class, 'bot'])->name('chatbot.index');
+    Route::post('/chatbot', [ChatController::class, 'botStore'])->name('chatbot.store');
+
+    // Seller Reports (financial & sales)
+    Route::middleware('seller')->group(function () {
+        Route::get('/reports/financial', [ReportController::class, 'financial'])->name('reports.financial');
+        Route::get('/reports/sales', [ReportController::class, 'sales'])->name('reports.sales');
+    });
 
     // Seller Pro
     Route::post('/seller-pro/subscribe', [SellerProController::class, 'subscribe'])->name('seller-pro.subscribe');

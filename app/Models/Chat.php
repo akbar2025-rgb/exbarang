@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Chat extends Model
 {
-    protected $fillable = ['sender_id', 'receiver_id', 'product_id', 'message', 'is_read'];
+    protected $fillable = ['sender_id', 'receiver_id', 'product_id', 'message', 'is_read', 'is_bot'];
 
     protected function casts(): array
     {
-        return ['is_read' => 'boolean'];
+        return ['is_read' => 'boolean', 'is_bot' => 'boolean'];
     }
 
     public function sender()

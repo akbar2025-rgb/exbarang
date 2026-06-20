@@ -18,10 +18,7 @@
     <nav class="navbar" id="mainNav">
         <div class="nav-container">
             <a href="{{ route('home') }}" class="nav-brand">
-                <div class="brand-icon">
-                    <i class="fas fa-recycle"></i>
-                </div>
-                <span class="brand-text">ex<span class="brand-accent">barang</span></span>
+                <img src="{{ asset('images/logo-exbarang.png') }}" alt="exbarang.id" class="nav-logo-img">
             </a>
 
             <div class="nav-search">
@@ -40,8 +37,14 @@
                     <a href="{{ route('chat.index') }}" class="nav-icon-btn" title="Chat" id="chatBtn">
                         <i class="fas fa-comment-dots"></i>
                     </a>
+                    <a href="{{ route('chatbot.index') }}" class="nav-icon-btn" title="Chat Bot" id="chatbotBtn">
+                        <i class="fas fa-robot"></i>
+                    </a>
                     <a href="{{ route('orders.index') }}" class="nav-icon-btn" title="Pesanan" id="ordersBtn">
                         <i class="fas fa-box"></i>
+                    </a>
+                    <a href="{{ route('tracking.index') }}" class="nav-icon-btn" title="Lacak Pengiriman" id="trackingBtn">
+                        <i class="fas fa-truck"></i>
                     </a>
                     <div class="nav-user-menu">
                         <button class="nav-user-btn" id="userMenuBtn">
@@ -63,9 +66,24 @@
                             <a href="{{ route('orders.index') }}" class="dropdown-item">
                                 <i class="fas fa-receipt"></i> Pesanan Saya
                             </a>
+                            <a href="{{ route('tracking.index') }}" class="dropdown-item">
+                                <i class="fas fa-truck"></i> Lacak Pengiriman
+                            </a>
                             <a href="{{ route('wishlist.index') }}" class="dropdown-item">
                                 <i class="fas fa-heart"></i> Wishlist
                             </a>
+                            <a href="{{ route('chatbot.index') }}" class="dropdown-item">
+                                <i class="fas fa-robot"></i> Chat Bot
+                            </a>
+                            @if(auth()->user()->isSeller())
+                            <div class="dropdown-divider"></div>
+                            <a href="{{ route('reports.financial') }}" class="dropdown-item">
+                                <i class="fas fa-chart-line"></i> Laporan Keuangan
+                            </a>
+                            <a href="{{ route('reports.sales') }}" class="dropdown-item">
+                                <i class="fas fa-file-invoice-dollar"></i> Laporan Penjualan
+                            </a>
+                            @endif
                             @if(auth()->user()->isAdmin())
                             <a href="{{ route('admin.dashboard') }}" class="dropdown-item dropdown-admin">
                                 <i class="fas fa-shield-alt"></i> Admin Panel
@@ -98,7 +116,7 @@
     {{-- Mobile Menu --}}
     <div class="mobile-menu" id="mobileMenu">
         <div class="mobile-menu-header">
-            <span class="brand-text">ex<span class="brand-accent">barang</span></span>
+            <img src="{{ asset('images/logo-exbarang.png') }}" alt="exbarang.id" style="height:36px;">
             <button class="mobile-close" id="mobileClose"><i class="fas fa-times"></i></button>
         </div>
         <form action="{{ route('products.index') }}" method="GET" class="mobile-search">
@@ -148,7 +166,7 @@
         <div class="footer-container">
             <div class="footer-grid">
                 <div class="footer-brand">
-                    <div class="brand-text footer-logo">ex<span class="brand-accent">barang</span></div>
+                    <img src="{{ asset('images/logo-exbarang.png') }}" alt="exbarang.id" class="footer-logo-img">
                     <p class="footer-desc">Marketplace barang bekas terpercaya #1 di Indonesia. Jual beli aman dengan sistem escrow dan grading terstandarisasi.</p>
                     <div class="footer-socials">
                         <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>

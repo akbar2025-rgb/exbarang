@@ -83,9 +83,9 @@
         <div class="flash-sale-banner animate-on-scroll">
             <div class="flash-sale-header">
                 <div class="flash-sale-title">
-                    <i class="fas fa-bolt"></i> {{ $activeFlashSale->title }}
+                   <i class="fas fa-bolt"></i> {{ $activeFlashSale->title }}
                 </div>
-                <a href="{{ route('flash-sales.index') }}" class="btn btn-sm" style="background: var(--accent-pink); color: white;">
+                <a href="{{ route('flash-sales.index') }}" class="btn btn-sm" style="background: var(--accent-red); color: white;">
                     Lihat Semua <i class="fas fa-arrow-right"></i>
                 </a>
             </div>

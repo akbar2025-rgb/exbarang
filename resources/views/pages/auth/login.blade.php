@@ -4,7 +4,7 @@
 <div class="auth-page">
     <div class="auth-card">
         <div class="auth-header">
-            <div class="brand-text" style="font-size:1.8rem;margin-bottom:0.5rem;">ex<span class="brand-accent">barang</span></div>
+            <img src="{{ asset('images/logo-exbarang.png') }}" alt="exbarang.id" style="height:40px;margin-bottom:0.5rem;">
             <h1>Selamat Datang Kembali!</h1>
             <p>Masuk untuk mulai jual beli barang bekas</p>
         </div>
