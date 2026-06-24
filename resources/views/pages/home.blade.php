@@ -50,9 +50,9 @@
                     <p>Tidak sesuai? Kembalikan dalam 3 hari, uang kembali 100%</p>
                 </div>
                 <div class="hero-feature animate-on-scroll">
-                    <div class="hero-feature-icon" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED)"><i class="fas fa-camera"></i></div>
-                    <h3>Foto 360°</h3>
-                    <p>Lihat detail barang dari segala angle sebelum membeli</p>
+                    <div class="hero-feature-icon" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED)"><i class="fas fa-star"></i></div>
+                    <h3>Grading Transparan</h3>
+                    <p>Setiap barang dinilai Grade A/B/C oleh tim profesional kami</p>
                 </div>
             </div>
         </div>

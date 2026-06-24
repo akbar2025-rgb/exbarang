@@ -1678,41 +1678,6 @@ img { max-width: 100%; height: auto; display: block; }
 .status-cancelled { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
 .status-refunded { background: rgba(236, 72, 153, 0.15); color: var(--accent-pink); }
 
-/* === 360 Degree Viewer === */
-.gallery-360-toggle {
-    margin-top: 0.75rem;
-    text-align: center;
-}
-.gallery-360-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: var(--radius-lg);
-    pointer-events: none;
-    gap: 0.5rem;
-}
-.viewer-360-icon {
-    font-size: 2rem;
-    color: var(--accent-emerald);
-    text-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
-}
-.viewer-360-hint {
-    background: var(--bg-glass);
-    padding: 0.4rem 1rem;
-    border-radius: var(--radius-full);
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-    border: 1px solid var(--border-color);
-    backdrop-filter: blur(10px);
-}
-
 /* === Chatbot === */
 .chatbot-page {
     padding: 2rem 0;

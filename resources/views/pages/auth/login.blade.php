@@ -31,12 +31,6 @@
         <div style="text-align:center;margin-top:1.5rem;font-size:0.9rem;color:var(--text-muted);">
             Belum punya akun? <a href="{{ route('register') }}">Daftar Sekarang</a>
         </div>
-        <div style="margin-top:1.5rem;padding:1rem;background:var(--bg-secondary);border-radius:var(--radius-sm);font-size:0.8rem;color:var(--text-muted);">
-            <strong style="color:var(--text-secondary);">Demo Login:</strong><br>
-            Admin: admin@exbarang.id / password<br>
-            Seller: vintage@exbarang.id / password<br>
-            Buyer: andi@gmail.com / password
-        </div>
     </div>
 </div>
 @endsection

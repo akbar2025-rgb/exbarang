@@ -18,73 +18,131 @@ class ReportController extends Controller
         $user = auth()->user();
         $year = $request->get('year', now()->year);
 
-        // Gross revenue (all completed orders)
-        $grossRevenue = Order::where('seller_id', $user->id)
-            ->where('order_status', 'completed')
-            ->sum('amount');
+        // --- Check if seller has real data ---
+        $hasRealData = Order::where('seller_id', $user->id)->exists();
 
-        // Total commission deducted
-        $totalCommission = Order::where('seller_id', $user->id)
-            ->where('order_status', 'completed')
-            ->sum('commission');
+        if ($hasRealData) {
+            // === REAL DATA ===
+            $grossRevenue    = Order::where('seller_id', $user->id)->where('order_status', 'completed')->sum('amount');
+            $totalCommission = Order::where('seller_id', $user->id)->where('order_status', 'completed')->sum('commission');
+            $netIncome       = $grossRevenue - $totalCommission;
+            $totalShipping   = Order::where('seller_id', $user->id)->where('order_status', 'completed')->sum('shipping_cost');
+            $pendingFunds    = Order::where('seller_id', $user->id)->whereIn('order_status', ['processing', 'shipped'])->sum('amount');
+            $releasedFunds   = Order::where('seller_id', $user->id)->where('order_status', 'completed')->sum('amount');
 
-        // Net income (revenue minus commission)
-        $netIncome = $grossRevenue - $totalCommission;
+            $monthlyData = Order::where('seller_id', $user->id)
+                ->where('order_status', 'completed')
+                ->whereYear('created_at', $year)
+                ->selectRaw('MONTH(created_at) as month, SUM(amount) as revenue, SUM(commission) as commission, COUNT(*) as orders')
+                ->groupBy('month')->orderBy('month')->get()->keyBy('month');
 
-        // Shipping cost reimbursed
-        $totalShipping = Order::where('seller_id', $user->id)
-            ->where('order_status', 'completed')
-            ->sum('shipping_cost');
+            $months = $revenueData = $commissionData = $netData = [];
+            for ($m = 1; $m <= 12; $m++) {
+                $months[] = date('M', mktime(0, 0, 0, $m, 1));
+                $data = $monthlyData->get($m);
+                $rev  = $data ? (float) $data->revenue : 0;
+                $comm = $data ? (float) $data->commission : 0;
+                $revenueData[]    = $rev;
+                $commissionData[] = $comm;
+                $netData[]        = $rev - $comm;
+            }
 
-        // Pending funds in escrow
-        $pendingFunds = Order::where('seller_id', $user->id)
-            ->whereIn('order_status', ['processing', 'shipped'])
-            ->sum('amount');
+            $transactions = Order::with(['product.images', 'buyer', 'escrow'])
+                ->where('seller_id', $user->id)->latest()->paginate(15);
 
-        // Released funds
-        $releasedFunds = Order::where('seller_id', $user->id)
-            ->where('order_status', 'completed')
-            ->sum('amount');
+            $escrowTransactions = EscrowTransaction::whereHas('order', fn($q) => $q->where('seller_id', $user->id))
+                ->with('order.product')->latest()->limit(10)->get();
 
-        // Monthly breakdown for the selected year
-        $monthlyData = Order::where('seller_id', $user->id)
-            ->where('order_status', 'completed')
-            ->whereYear('created_at', $year)
-            ->selectRaw('MONTH(created_at) as month, SUM(amount) as revenue, SUM(commission) as commission, COUNT(*) as orders')
-            ->groupBy('month')
-            ->orderBy('month')
-            ->get()
-            ->keyBy('month');
+            $isDummy = false;
+        } else {
+            // === DUMMY DATA ===
+            $isDummy = true;
 
-        $months = [];
-        $revenueData = [];
-        $commissionData = [];
-        $netData = [];
-        for ($m = 1; $m <= 12; $m++) {
-            $months[] = date('M', mktime(0, 0, 0, $m, 1));
-            $data = $monthlyData->get($m);
-            $rev = $data ? (float) $data->revenue : 0;
-            $comm = $data ? (float) $data->commission : 0;
-            $revenueData[] = $rev;
-            $commissionData[] = $comm;
-            $netData[] = $rev - $comm;
+            // Seed random based on user id so numbers are consistent per user
+            mt_srand($user->id * 7);
+
+            $grossRevenue    = mt_rand(18_000_000, 45_000_000);
+            $totalCommission = (int) ($grossRevenue * 0.07);
+            $totalShipping   = mt_rand(800_000, 2_500_000);
+            $netIncome       = $grossRevenue - $totalCommission;
+            $pendingFunds    = mt_rand(2_000_000, 8_000_000);
+            $releasedFunds   = $grossRevenue;
+
+            // Monthly dummy chart data — simulate realistic curve
+            $baseRevenues = [1_200_000, 1_800_000, 2_400_000, 3_100_000, 2_700_000, 3_500_000,
+                             4_200_000, 3_800_000, 4_600_000, 5_100_000, 4_300_000, 5_400_000];
+            $months = $revenueData = $commissionData = $netData = [];
+            for ($m = 1; $m <= 12; $m++) {
+                $months[] = date('M', mktime(0, 0, 0, $m, 1));
+                $jitter   = mt_rand(-300_000, 300_000);
+                $rev      = max(0, $baseRevenues[$m - 1] + $jitter);
+                $comm     = (int) ($rev * 0.07);
+                $revenueData[]    = $rev;
+                $commissionData[] = $comm;
+                $netData[]        = $rev - $comm;
+            }
+
+            // Dummy transaction rows
+            $dummyProducts = [
+                'iPhone 13 Pro — 128GB Space Grey',
+                'Samsung Galaxy S22 — 256GB Phantom Black',
+                'MacBook Air M1 — 8GB/256GB Silver',
+                'Sony WH-1000XM4 Headphone',
+                'iPad Air Gen 5 — 64GB Blue',
+                'Canon EOS M50 Mark II Kit',
+                'Nintendo Switch OLED White',
+                'DJI Mini 3 Drone',
+                'Kindle Paperwhite Gen 11',
+                'Apple Watch Series 7 — 45mm',
+                'GoPro Hero 11 Black',
+                'Logitech MX Master 3 Mouse',
+            ];
+            $dummyBuyers  = ['Reza A.', 'Sinta M.', 'Fajar H.', 'Dewi R.', 'Budi S.', 'Nisa K.', 'Andi P.', 'Luna W.'];
+            $statuses     = ['completed', 'completed', 'completed', 'completed', 'shipped', 'processing', 'cancelled'];
+            $couriers     = ['J&T Express', 'JNE', 'SiCepat', 'AnterAja', 'Pos Indonesia'];
+            $payMethods   = ['transfer_bank', 'dompet_digital', 'transfer_bank', 'dompet_digital'];
+
+            $dummyOrders = collect();
+            $baseDate    = now()->subMonths(11);
+            for ($i = 0; $i < 15; $i++) {
+                mt_srand($user->id * 13 + $i);
+                $productTitle  = $dummyProducts[$i % count($dummyProducts)];
+                $amount        = mt_rand(350_000, 8_500_000);
+                $commission    = (int) ($amount * 0.07);
+                $shippingCost  = mt_rand(9_000, 45_000);
+                $statusKey     = $statuses[$i % count($statuses)];
+                $orderDate     = $baseDate->copy()->addDays($i * 8 + mt_rand(0, 5));
+
+                $dummyOrders->push((object) [
+                    'order_number'  => 'EXB-' . $orderDate->format('Ymd') . '-' . strtoupper(substr(md5($i . $user->id), 0, 6)),
+                    'product_title' => $productTitle,
+                    'buyer_name'    => $dummyBuyers[$i % count($dummyBuyers)],
+                    'amount'        => $amount,
+                    'commission'    => $commission,
+                    'shipping_cost' => $shippingCost,
+                    'order_status'  => $statusKey,
+                    'payment_method'=> $payMethods[$i % count($payMethods)],
+                    'courier'       => $couriers[$i % count($couriers)],
+                    'created_at'    => $orderDate,
+                    'net'           => $amount - $commission,
+                    'status_label'  => match($statusKey) {
+                        'completed'  => 'Selesai',
+                        'shipped'    => 'Dikirim',
+                        'processing' => 'Diproses',
+                        'cancelled'  => 'Dibatalkan',
+                        default      => $statusKey,
+                    },
+                ]);
+            }
+
+            $transactions       = $dummyOrders;
+            $escrowTransactions = collect();
         }
-
-        // Transaction history
-        $transactions = Order::with(['product.images', 'buyer', 'escrow'])
-            ->where('seller_id', $user->id)
-            ->latest()
-            ->paginate(15);
-
-        // Escrow transactions
-        $escrowTransactions = EscrowTransaction::whereHas('order', function ($q) use ($user) {
-            $q->where('seller_id', $user->id);
-        })->with('order.product')->latest()->limit(10)->get();
 
         return view('pages.seller.financial-report', compact(
             'user', 'grossRevenue', 'totalCommission', 'netIncome', 'totalShipping',
             'pendingFunds', 'releasedFunds', 'months', 'revenueData', 'commissionData',
-            'netData', 'transactions', 'escrowTransactions', 'year'
+            'netData', 'transactions', 'escrowTransactions', 'year', 'isDummy'
         ));
     }
 

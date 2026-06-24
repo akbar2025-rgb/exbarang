@@ -193,9 +193,9 @@ class ChatController extends Controller
         // Shopping tips — random
         if (preg_match('/\b(tips|saran|advice|trik|cara hemat|hemat|pintar)\b/', $msg)) {
             $tips = [
-                "💡 **Tips Belanja Pintar:**\n\n1. Selalu cek **grade** sebelum beli — Grade A = hampir baru!\n2. Manfaatkan **Flash Sale** untuk diskon hingga 50%\n3. Lihat **foto 360°** untuk memastikan kondisi\n4. Cek **review penjual** dulu\n5. Gunakan poin loyalitas untuk voucher diskon!\n\nSelamat berhemat! 🎯",
-                "🛍️ **Tips Jualan Cuan:**\n\n1. Foto produk dari **5+ sudut** untuk foto 360°\n2. Deskripsi jujur = review bintang 5 ⭐\n3. Respons cepat = pembeli happy = repeat order!\n4. Boost listing saat weekend (traffic tinggi)\n5. Upgrade ke Seller Pro untuk analytics + badge verified 👑\n\nSemoga laris! 🚀",
-                "🔍 **Tips Cari Barang Bekas Berkualitas:**\n\n1. Cari **Grade A** untuk kondisi hampir baru\n2. Filter berdasarkan **lokasi** untuk hemat ongkir\n3. Cek **foto 360°** — pastikan tidak ada defect tersembunyi\n4. Baca **review penjual** dari pembeli sebelumnya\n5. Gunakan **escrow** — jangan pernah bayar langsung!\n\nHappy hunting! 🛒",
+                "💡 **Tips Belanja Pintar:**\n\n1. Selalu cek **grade** sebelum beli — Grade A = hampir baru!\n2. Manfaatkan **Flash Sale** untuk diskon hingga 50%\n3. Lihat **semua foto produk** untuk memastikan kondisi\n4. Cek **review penjual** dulu\n5. Gunakan poin loyalitas untuk voucher diskon!\n\nSelamat berhemat! 🎯",
+                "🛍️ **Tips Jualan Cuan:**\n\n1. Foto produk dari **berbagai sudut** agar pembeli yakin\n2. Deskripsi jujur = review bintang 5 ⭐\n3. Respons cepat = pembeli happy = repeat order!\n4. Boost listing saat weekend (traffic tinggi)\n5. Upgrade ke Seller Pro untuk analytics + badge verified 👑\n\nSemoga laris! 🚀",
+                "🔍 **Tips Cari Barang Bekas Berkualitas:**\n\n1. Cari **Grade A** untuk kondisi hampir baru\n2. Filter berdasarkan **lokasi** untuk hemat ongkir\n3. Cek **semua foto produk** — pastikan tidak ada defect tersembunyi\n4. Baca **review penjual** dari pembeli sebelumnya\n5. Gunakan **escrow** — jangan pernah bayar langsung!\n\nHappy hunting! 🛒",
                 "💰 **Tips Hemat di exbarang:**\n\n• Setiap pembelian dapat **poin loyalitas** (1 poin per Rp 10K)\n• Tukar poin dengan **voucher diskon** atau **ongkir gratis**\n• Wishlist produk → dapat notifikasi saat harga turun!\n• Ikuti **Flash Sale** untuk deal terbaik\n• Review produk = +50 poin gratis!\n\nHemat-hemat tapi tetap cuan! ✨",
             ];
             return $tips[array_rand($tips)];
@@ -218,7 +218,7 @@ class ChatController extends Controller
 
         // How to buy
         if (preg_match('/\b(beli|beli barang|cara beli|membeli|checkout|pembelian)\b/', $msg)) {
-            return "🛒 **Cara Membeli Barang:**\n\n1. Cari produk yang Anda inginkan di halaman Produk\n2. Klik produk untuk melihat detail, foto 360°, dan grade\n3. Klik tombol **'Beli Sekarang'**\n4. Isi alamat pengiriman, pilih kurir & metode pembayaran\n5. Selesaikan pembayaran — dana akan ditahan di **Escrow**\n6. Tunggu penjual mengirim barang\n7. Setelah barang sampai, konfirmasi penerimaan di halaman Pesanan\n8. Dana baru dirilis ke penjual!\n\nDengan escrow, pembelian Anda 100% aman. 🔒";
+            return "🛒 **Cara Membeli Barang:**\n\n1. Cari produk yang Anda inginkan di halaman Produk\n2. Klik produk untuk melihat detail, foto, dan grade\n3. Klik tombol **'Beli Sekarang'**\n4. Isi alamat pengiriman, pilih kurir & metode pembayaran\n5. Selesaikan pembayaran — dana akan ditahan di **Escrow**\n6. Tunggu penjual mengirim barang\n7. Setelah barang sampai, konfirmasi penerimaan di halaman Pesanan\n8. Dana baru dirilis ke penjual!\n\nDengan escrow, pembelian Anda 100% aman. 🔒";
         }
 
         // How to sell
@@ -412,7 +412,7 @@ class ChatController extends Controller
 
         // Tentang exbarang
         if (preg_match('/\b(tentang|about|siapa|apa itu exbarang|info|informasi)\b/', $msg)) {
-            return "🏪 **Tentang exbarang.id:**\n\nexbarang adalah marketplace barang bekas #1 di Indonesia!\n\n✅ **Grading Transparan** — Grade A/B/C oleh tim profesional\n✅ **Escrow Payment** — Dana aman hingga barang diterima\n✅ **Garansi Retur 3 Hari** — Tidak sesuai? Uang kembali 100%\n✅ **Foto 360°** — Lihat detail dari segala sudut\n✅ **Flash Sale** — Diskon hingga 50%\n✅ **Lelang Premium** — Barang langka & vintage\n✅ **Seller Pro** — Verified seller + analytics\n\n🌱 Misi kami: Mendukung gaya hidup sustainable sambil berhemat!\n\nAda pertanyaan lain? Ketik apa saja! 😊";
+            return "🏪 **Tentang exbarang.id:**\n\nexbarang adalah marketplace barang bekas #1 di Indonesia!\n\n✅ **Grading Transparan** — Grade A/B/C oleh tim profesional\n✅ **Escrow Payment** — Dana aman hingga barang diterima\n✅ **Garansi Retur 3 Hari** — Tidak sesuai? Uang kembali 100%\n✅ **Foto Multi-sudut** — Lihat detail produk dari berbagai sisi\n✅ **Flash Sale** — Diskon hingga 50%\n✅ **Lelang Premium** — Barang langka & vintage\n✅ **Seller Pro** — Verified seller + analytics\n\n🌱 Misi kami: Mendukung gaya hidup sustainable sambil berhemat!\n\nAda pertanyaan lain? Ketik apa saja! 😊";
         }
 
         // Help / menu

@@ -79,7 +79,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Foto Produk (Multi-angle untuk 360°)</label>
+                    <label class="form-label">Foto Produk</label>
                     <input type="file" name="images[]" class="form-input" multiple accept="image/*" style="padding:0.5rem;">
                     <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.3rem;">Upload 4-6 foto dari berbagai sudut. Foto pertama = foto utama. Max 5MB per foto.</div>
                 </div>
